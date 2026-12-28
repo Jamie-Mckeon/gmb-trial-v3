@@ -14,6 +14,7 @@ import { Users } from './collections/Users'
 import { Media } from './collections/Media'
 import { News } from './collections/News'
 import { SiteSettings } from './SiteSettings'
+import { brevoAdapter } from './lib/brevo'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -72,6 +73,17 @@ export default buildConfig({
   globals: [SiteSettings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
+  // Password reset links are built from this, so it has to be the site's real address.
+  serverURL: process.env.SERVER_URL || '',
+  // Email stays off until both values are added in Cloudflare as secrets.
+  email:
+    process.env.BREVO_API_KEY && process.env.EMAIL_FROM
+      ? brevoAdapter({
+          apiKey: process.env.BREVO_API_KEY,
+          from: process.env.EMAIL_FROM,
+          url: process.env.BREVO_API_URL,
+        })
+      : undefined,
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },

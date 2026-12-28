@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { isAdmin, isAdminField, isAdminOrSelf } from '../access'
+import { resetTwoStep } from '../lib/resetTwoStep'
 
 export const Users: CollectionConfig = {
   slug: 'users',
@@ -12,6 +13,7 @@ export const Users: CollectionConfig = {
     unlock: isAdmin,
     update: isAdminOrSelf,
   },
+  endpoints: [resetTwoStep],
   fields: [
     {
       name: 'role',
@@ -31,6 +33,11 @@ export const Users: CollectionConfig = {
           },
         ],
       },
+    },
+    {
+      name: 'resetTwoStep',
+      type: 'ui',
+      admin: { components: { Field: '/components/ResetTwoStep#ResetTwoStep' }, disableListColumn: true },
     },
   ],
 }
