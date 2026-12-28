@@ -25,6 +25,8 @@
       "remote": true,
     },
   ],
+  // Resizes photos for visitors, because sharp does not run on Workers.
+  "images": { "binding": "IMAGES" },
   "services": [
     // The service should match the "name" of your worker
     // {

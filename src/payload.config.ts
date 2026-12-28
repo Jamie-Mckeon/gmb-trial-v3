@@ -8,9 +8,12 @@ import { CloudflareContext, getCloudflareContext } from '@opennextjs/cloudflare'
 import { GetPlatformProxyOptions } from 'wrangler'
 import { r2Storage } from '@payloadcms/storage-r2'
 import { payloadTotp } from 'payload-totp'
+import { searchPlugin } from '@payloadcms/plugin-search'
 
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
+import { News } from './collections/News'
+import { SiteSettings } from './SiteSettings'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -65,7 +68,8 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Media],
+  collections: [Users, Media, News],
+  globals: [SiteSettings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
@@ -77,6 +81,24 @@ export default buildConfig({
     r2Storage({
       bucket: cloudflare.env.R2,
       collections: { media: true },
+    }),
+    // Only published news is indexed, so drafts never reach the public search.
+    searchPlugin({
+      collections: ['news'],
+      searchOverrides: {
+        access: { read: () => true },
+        custom: { totp: { disableAccessWrapper: { read: true } } },
+        fields: ({ defaultFields }) => [
+          ...defaultFields,
+          { name: 'slug', type: 'text' },
+          { name: 'summary', type: 'textarea' },
+        ],
+      },
+      beforeSync: ({ originalDoc, searchDoc }) => ({
+        ...searchDoc,
+        slug: originalDoc.slug,
+        summary: originalDoc.summary,
+      }),
     }),
     // Keep last: it wraps the access control of every collection above it.
     payloadTotp({ collection: 'users', forceSetup: true }),
