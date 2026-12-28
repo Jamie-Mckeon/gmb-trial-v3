@@ -5,6 +5,12 @@ export const Media: CollectionConfig = {
   access: {
     read: () => true,
   },
+  custom: {
+    totp: {
+      // Anyone may view files. Create, update and delete still need the two-step login.
+      disableAccessWrapper: { read: true },
+    },
+  },
   fields: [
     {
       name: 'alt',
