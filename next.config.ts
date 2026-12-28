@@ -2,6 +2,9 @@ import { withPayload } from '@payloadcms/next/withPayload'
 import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
+  // Each build worker opens the same local Wrangler SQLite state, and parallel workers
+  // intermittently fail the build with SQLITE_BUSY. One worker avoids the race.
+  experimental: { cpus: 1 },
   images: {
     localPatterns: [
       {
